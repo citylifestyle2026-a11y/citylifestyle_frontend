@@ -28,6 +28,11 @@ const useMontserrat = () => {
   }, []);
 };
 
+// Registration switch: true = form is closed and only the message below is shown.
+// Set it back to false to open the registration form again.
+const REGISTRATION_CLOSED = true;
+const CLOSED_MESSAGE = "Registration is now closed. See you at the next Lets Run event! \u{1F3C3}\u200D\u2642\uFE0F";
+
 const MONTHS = [
   "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
   "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER",
@@ -73,6 +78,11 @@ export default function PublicLetsRun() {
   }, []);
 
   useEffect(() => {
+    if (REGISTRATION_CLOSED) {
+      setLoading(false);
+      return undefined;
+    }
+
     let cancelled = false;
 
     getLetsRunInfoApi()
@@ -155,16 +165,23 @@ export default function PublicLetsRun() {
       </header>
 
       <main className="letsRun__card">
-        {loading && <p className="letsRun__muted">Loading...</p>}
+        {REGISTRATION_CLOSED && (
+          <div className="letsRun__center">
+            <h2 className="letsRun__heading letsRun__heading--center">Registration closed</h2>
+            <p className="letsRun__text">{CLOSED_MESSAGE}</p>
+          </div>
+        )}
 
-        {!loading && infoError && !result && (
+        {!REGISTRATION_CLOSED && loading && <p className="letsRun__muted">Loading...</p>}
+
+        {!REGISTRATION_CLOSED && !loading && infoError && !result && (
           <div className="letsRun__center">
             <h2 className="letsRun__heading letsRun__heading--center">Registration closed</h2>
             <p className="letsRun__text">{infoError}</p>
           </div>
         )}
 
-        {!loading && info && !result && (
+        {!REGISTRATION_CLOSED && !loading && info && !result && (
           <>
             <button type="button" className="letsRun__close" onClick={handleClear} aria-label="Clear form">
               <FaTimes />
