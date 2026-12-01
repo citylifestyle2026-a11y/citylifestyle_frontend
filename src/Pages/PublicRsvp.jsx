@@ -177,7 +177,7 @@ export default function PublicRsvp() {
             <p className="rsvpCard__footer">
               Warm regards,
               <br />
-              Team Parv
+              Team {event.teamName || "Parv"}
             </p>
           </>
         )}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FaSearch, FaFileExcel, FaChevronDown, FaTrash, FaPaperPlane } from "react-icons/fa";
+import { FaSearch, FaFileExcel, FaChevronDown, FaTrash, FaPaperPlane, FaBell } from "react-icons/fa";
 
 import CommonSearch from "./CommonSearch";
 import CommonSelect from "./CommonSelect";
@@ -11,6 +11,7 @@ import {
   deleteRunRegistrationsApi,
   resendRunRegistrationApi,
   resendRunRegistrationsApi,
+  sendRunRemindersApi,
 } from "../services/runRegistrationService";
 import { confirmDialog } from "../utilits/appSwal";
 import { saveBlob } from "../utilits/download";
@@ -36,7 +37,41 @@ const TABS = [
   { value: "notScanned", label: "Registered, Not Scanned" },
 ];
 
-const EMPTY_SUMMARY = { registered: 0, scanned: 0, notScanned: 0 };
+// Attendance ("Will you be attending?" Yes / No reminder) filter. "" = everyone.
+const RSVP_FILTERS = [
+  { value: "", label: "All" },
+  { value: "yes", label: "Attending (Yes)", key: "yes" },
+  { value: "no", label: "Not attending (No)", key: "no" },
+  { value: "none", label: "No response", key: "noResponse" },
+  { value: "notSent", label: "Reminder not sent", key: "notSent" },
+];
+
+const EMPTY_RSVP = { reminderSent: 0, yes: 0, no: 0, noResponse: 0, notSent: 0 };
+const EMPTY_SUMMARY = { registered: 0, scanned: 0, notScanned: 0, rsvp: EMPTY_RSVP };
+
+// Attendance badge (reuses the Status badge colours: green / red / yellow).
+const renderAttendance = (item) => {
+  if (!item.rsvpReminderSentAt) return <span title="Reminder not sent yet">-</span>;
+  if (item.rsvpStatus === "yes") {
+    return (
+      <span className="runPage__badge runPage__badge--scanned" title={`Answered ${formatDateTime(item.rsvpRespondedAt)}`}>
+        Yes
+      </span>
+    );
+  }
+  if (item.rsvpStatus === "no") {
+    return (
+      <span className="runPage__badge runPage__badge--notRegistered" title={`Answered ${formatDateTime(item.rsvpRespondedAt)}`}>
+        No
+      </span>
+    );
+  }
+  return (
+    <span className="runPage__badge runPage__badge--notScanned" title={`Reminder sent ${formatDateTime(item.rsvpReminderSentAt)}`}>
+      No response
+    </span>
+  );
+};
 
 const displayMobile = (value) => {
   const digits = String(value || "").replace(/\D/g, "");
@@ -45,6 +80,7 @@ const displayMobile = (value) => {
 
 export default function RunReport({ eventId }) {
   const [status, setStatus] = useState("registered");
+  const [rsvp, setRsvp] = useState(""); // "" | yes | no | none | notSent
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
@@ -64,6 +100,7 @@ export default function RunReport({ eventId }) {
   const [selectingAll, setSelectingAll] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [resending, setResending] = useState(false);
+  const [reminding, setReminding] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   // Row-wise "Action" dropdown: { item, top, left } of the open row menu.
@@ -111,7 +148,7 @@ export default function RunReport({ eventId }) {
 
   useEffect(() => {
     setSelected({});
-  }, [status, search, eventId]);
+  }, [status, rsvp, search, eventId]);
 
   // Never stay on a page that no longer exists (rows deleted / filter changed).
   useEffect(() => {
@@ -127,6 +164,7 @@ export default function RunReport({ eventId }) {
       limit: rowsPerPage,
       search,
       status,
+      ...(rsvp ? { rsvp } : {}),
       ...(eventId ? { eventId } : {}),
     })
       .then((res) => {
@@ -140,6 +178,7 @@ export default function RunReport({ eventId }) {
             registered: data.summary.registered || 0,
             scanned: data.summary.scanned || 0,
             notScanned: data.summary.notScanned || 0,
+            rsvp: { ...EMPTY_RSVP, ...(data.summary.rsvp || {}) },
           });
         }
         setListError(false);
@@ -156,7 +195,7 @@ export default function RunReport({ eventId }) {
     return () => {
       cancelled = true;
     };
-  }, [page, rowsPerPage, search, status, eventId, reloadKey]);
+  }, [page, rowsPerPage, search, status, rsvp, eventId, reloadKey]);
 
   const handleExport = useCallback(async () => {
     setExporting(true);
@@ -164,6 +203,7 @@ export default function RunReport({ eventId }) {
       const { blob, fileName } = await exportRunRegistrationsApi({
         status,
         search,
+        ...(rsvp ? { rsvp } : {}),
         ...(eventId ? { eventId } : {}),
       });
       saveBlob(blob, fileName);
@@ -173,7 +213,7 @@ export default function RunReport({ eventId }) {
     } finally {
       setExporting(false);
     }
-  }, [status, search, eventId]);
+  }, [status, rsvp, search, eventId]);
 
   const selectedCount = Object.keys(selected).length;
   const allOnPage = items.length > 0 && items.every((item) => selected[item._id]);
@@ -213,6 +253,7 @@ export default function RunReport({ eventId }) {
         limit: ALL_ROWS,
         search,
         status,
+        ...(rsvp ? { rsvp } : {}),
         ...(eventId ? { eventId } : {}),
       });
       const next = {};
@@ -229,7 +270,7 @@ export default function RunReport({ eventId }) {
 
   const handleDeleteSelected = async () => {
     const ids = Object.keys(selected);
-    if (ids.length === 0 || deleting || resending) return;
+    if (ids.length === 0 || deleting || resending || reminding) return;
 
     const confirmed = await confirmDialog({
       title: `Delete ${ids.length} ${ids.length === 1 ? "entry" : "entries"}?`,
@@ -258,7 +299,7 @@ export default function RunReport({ eventId }) {
   // Resend button (shown when rows are ticked): QR again to every ticked person.
   const handleResendSelected = async () => {
     const ids = Object.keys(selected);
-    if (ids.length === 0 || resending || deleting) return;
+    if (ids.length === 0 || resending || deleting || reminding) return;
 
     const confirmed = await confirmDialog({
       title: `Resend QR to ${ids.length} ${ids.length === 1 ? "person" : "people"}?`,
@@ -278,6 +319,50 @@ export default function RunReport({ eventId }) {
       showError(getErrorText(err, "Unable to send the QR codes."));
     } finally {
       setResending(false);
+    }
+  };
+
+  // "Send Reminder" button (shown when rows are ticked): the Yes / No attendance
+  // message on WhatsApp. People who already answered are skipped.
+  const handleReminderSelected = async () => {
+    const ids = Object.keys(selected);
+    if (ids.length === 0 || reminding || resending || deleting) return;
+
+    const confirmed = await confirmDialog({
+      title: `Send reminder to ${ids.length} ${ids.length === 1 ? "person" : "people"}?`,
+      text: "They will get a WhatsApp message asking \"Will you be attending?\" with Yes / No buttons. Anyone who already answered is skipped.",
+      confirmText: "Yes, send",
+      tone: "info",
+    });
+    if (!confirmed) return;
+
+    setReminding(true);
+    try {
+      const res = await sendRunRemindersApi(ids);
+      if (res?.success === false) showError(res?.message || "The reminder could not be sent.");
+      else showSuccess(res?.message || "Reminder sent.");
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      showError(getErrorText(err, "Unable to send the reminder."));
+    } finally {
+      setReminding(false);
+    }
+  };
+
+  const handleReminderOne = async (item) => {
+    setRowMenu(null);
+    if (item.state === "notRegistered") {
+      showError("This person has not registered yet, so there is no ticket to confirm.");
+      return;
+    }
+    try {
+      // From the row menu the admin means "send it now", so an earlier answer does not skip it.
+      const res = await sendRunRemindersApi([item._id], true);
+      if (res?.success === false) showError(res?.message || "The reminder could not be sent.");
+      else showSuccess(res?.message || "Reminder sent.");
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      showError(getErrorText(err, "Unable to send the reminder."));
     }
   };
 
@@ -375,6 +460,7 @@ export default function RunReport({ eventId }) {
           </span>
         ),
       },
+      { key: "rsvp", label: "Attendance", sortable: false, render: renderAttendance },
       { key: "registeredAt", label: "Registered On", sortable: false, render: (item) => formatDateTime(item.registeredAt) },
       { key: "scannedAt", label: "Scanned On", sortable: false, render: (item) => formatDateTime(item.scannedAt) },
       {
@@ -422,6 +508,25 @@ export default function RunReport({ eventId }) {
         ))}
       </div>
 
+      {/* Attendance: what people answered to the "Will you be attending?" reminder */}
+      <div className="runPage__tabs" role="group" aria-label="Attendance reply">
+        {RSVP_FILTERS.map((f) => (
+          <button
+            key={f.value || "all"}
+            type="button"
+            aria-pressed={rsvp === f.value}
+            className={`runPage__tab ${rsvp === f.value ? "runPage__tab--active" : ""}`}
+            onClick={() => {
+              setRsvp(f.value);
+              setPage(1);
+            }}
+          >
+            {f.label}
+            {f.key && <span className="runPage__tabCount">{summary.rsvp[f.key] ?? 0}</span>}
+          </button>
+        ))}
+      </div>
+
       <div className="companyCategoryPage__tableControls">
         <CommonSelect
           className="companyCategoryPage__rowsSelect"
@@ -452,8 +557,17 @@ export default function RunReport({ eventId }) {
               <button
                 type="button"
                 className="runPage__bulkButton runPage__bulkButton--resend"
+                onClick={handleReminderSelected}
+                disabled={reminding || resending || deleting}
+              >
+                <FaBell />
+                {reminding ? "Sending..." : `Send Reminder (${selectedCount})`}
+              </button>
+              <button
+                type="button"
+                className="runPage__bulkButton runPage__bulkButton--resend"
                 onClick={handleResendSelected}
-                disabled={resending || deleting}
+                disabled={reminding || resending || deleting}
               >
                 <FaPaperPlane />
                 {resending ? "Sending..." : `Resend (${selectedCount})`}
@@ -462,7 +576,7 @@ export default function RunReport({ eventId }) {
                 type="button"
                 className="runPage__bulkButton runPage__bulkButton--delete"
                 onClick={handleDeleteSelected}
-                disabled={resending || deleting}
+                disabled={reminding || resending || deleting}
               >
                 <FaTrash />
                 {deleting ? "Deleting..." : `Delete (${selectedCount})`}
@@ -539,6 +653,10 @@ export default function RunReport({ eventId }) {
           <button type="button" role="menuitem" className="runPage__menuItem" onClick={() => handleResendOne(rowMenu.item)}>
             <FaPaperPlane />
             Resend QR
+          </button>
+          <button type="button" role="menuitem" className="runPage__menuItem" onClick={() => handleReminderOne(rowMenu.item)}>
+            <FaBell />
+            Send Reminder
           </button>
           <button
             type="button"

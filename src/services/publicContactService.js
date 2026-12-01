@@ -24,3 +24,9 @@ export const getPublicFormLinkApi = async (token) => {
   const response = await publicApi.get(`/public/contact/link/${token}`);
   return response.data;
 };
+
+// Is the plain /form (no ?link=) open? -> { data: { open } }  (set from the admin panel)
+export const getPublicFormStatusApi = async () => {
+  const response = await publicApi.get("/public/contact/status");
+  return response.data;
+};

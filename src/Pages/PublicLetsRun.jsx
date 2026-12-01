@@ -28,9 +28,8 @@ const useMontserrat = () => {
   }, []);
 };
 
-// Registration switch: true = form is closed and only the message below is shown.
-// Set it back to false to open the registration form again.
-const REGISTRATION_CLOSED = true;
+// Open / Close is a switch in the admin panel (Run Report page -> "Registration"),
+// no code change needed. When it is closed only this message is shown.
 const CLOSED_MESSAGE = "Registration is now closed. See you at the next Lets Run event! \u{1F3C3}\u200D\u2642\uFE0F";
 
 const MONTHS = [
@@ -78,11 +77,6 @@ export default function PublicLetsRun() {
   }, []);
 
   useEffect(() => {
-    if (REGISTRATION_CLOSED) {
-      setLoading(false);
-      return undefined;
-    }
-
     let cancelled = false;
 
     getLetsRunInfoApi()
@@ -143,6 +137,7 @@ export default function PublicLetsRun() {
     setSubmitError("");
   };
 
+  const closed = !loading && info?.open === false;
   const ticketHref = result?.qrNumber ? `/ticket?qr=${result.qrNumber}` : "";
   const dateText = info?.date ? prettyDate(info.date) : "";
   const timeText = info?.time ? `${String(info.time).toUpperCase()} ONWARDS` : "";
@@ -165,23 +160,23 @@ export default function PublicLetsRun() {
       </header>
 
       <main className="letsRun__card">
-        {REGISTRATION_CLOSED && (
+        {closed && !result && (
           <div className="letsRun__center">
             <h2 className="letsRun__heading letsRun__heading--center">Registration closed</h2>
             <p className="letsRun__text">{CLOSED_MESSAGE}</p>
           </div>
         )}
 
-        {!REGISTRATION_CLOSED && loading && <p className="letsRun__muted">Loading...</p>}
+        {loading && <p className="letsRun__muted">Loading...</p>}
 
-        {!REGISTRATION_CLOSED && !loading && infoError && !result && (
+        {!loading && infoError && !result && (
           <div className="letsRun__center">
             <h2 className="letsRun__heading letsRun__heading--center">Registration closed</h2>
             <p className="letsRun__text">{infoError}</p>
           </div>
         )}
 
-        {!REGISTRATION_CLOSED && !loading && info && !result && (
+        {!loading && info && !closed && !result && (
           <>
             <button type="button" className="letsRun__close" onClick={handleClear} aria-label="Clear form">
               <FaTimes />

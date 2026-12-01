@@ -11,6 +11,7 @@ import CommonTable from "../Components/CommonTable";
 import CommonPagination from "../Components/CommonPagination";
 import DeleteUserModal from "../Components/DeleteUserModal";
 import FormLinkModal from "../Components/FormLinkModal";
+import FormSwitch from "../Components/FormSwitch";
 
 import {
   getFormLinksApi,
@@ -476,14 +477,18 @@ export default function FormLinks() {
           </div>
         }
         actions={
-          <button
-            type="button"
-            className="companyCategoryPage__createButton"
-            onClick={() => setFormModal({ link: null })}
-          >
-            <FaPlus />
-            Create Form Link
-          </button>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+            {/* Open / Close the plain public form (/form) - no code change needed */}
+            <FormSwitch name="contact" label="Public form (/form)" />
+            <button
+              type="button"
+              className="companyCategoryPage__createButton"
+              onClick={() => setFormModal({ link: null })}
+            >
+              <FaPlus />
+              Create Form Link
+            </button>
+          </div>
         }
       />
 

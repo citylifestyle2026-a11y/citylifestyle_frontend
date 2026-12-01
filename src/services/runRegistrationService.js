@@ -75,6 +75,18 @@ export const resendRunRegistrationsApi = async (ids) => {
   return response.data;
 };
 
+// Run Report checkboxes -> "Will you be attending?" Yes / No reminder on WhatsApp
+// to every ticked person who registered (max 500 at once). People who already
+// answered are skipped unless includeResponded is true.
+// -> { success, message, data: { sent, skipped, failed } }
+export const sendRunRemindersApi = async (ids, includeResponded = false) => {
+  if (RUN_MOCK) {
+    return { success: true, message: `Reminder sent to ${ids.length} people.`, data: { sent: ids.length, skipped: 0, failed: 0 } };
+  }
+  const response = await api.post("/run-registrations/bulk-reminder", { ids, includeResponded });
+  return response.data;
+};
+
 export const deleteRunRegistrationApi = async (id) => {
   if (RUN_MOCK) return mock.deleteRun(id);
   const response = await api.delete(`/run-registrations/${id}`);

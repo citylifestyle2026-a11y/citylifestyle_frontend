@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { FaCheck, FaExclamation, FaLock, FaCalendarCheck } from "react-icons/fa";
 import CreateContactModal from "../Components/CreateContactModal";
-import { getPublicFormLinkApi } from "../services/publicContactService";
+import { getPublicFormLinkApi, getPublicFormStatusApi } from "../services/publicContactService";
 import "../assets/CSS/PublicContactForm.css";
 
 // Images live in /public/assets/images/site (same folder the marketing site uses).
@@ -19,9 +19,8 @@ const parvHero = `${IMG}/parav_image.png`;
 // "Share Form Link": /form?link=<token> opens the same form, but limited to
 // the quantity the admin chose. The link's name is filled in as the Reference
 // (locked) and the form closes after the last place is taken.
-// The plain /form (no ?link=...) is closed. Set to true to open it again
-// (also set PUBLIC_FORM_OPEN=true in the backend .env).
-const PLAIN_FORM_OPEN = true;
+// The plain /form (no ?link=...) is opened / closed from the admin panel
+// (Form Links page -> "Public form (/form)" switch), no code change needed.
 
 // "Registrations Full" / "Registrations Closed" card.
 const renderClosedCard = (isFull) => (
@@ -70,6 +69,16 @@ export default function PublicContactForm() {
   const [linkLoading, setLinkLoading] = useState(Boolean(token));
   const [linkError, setLinkError] = useState("");
   const [justSubmitted, setJustSubmitted] = useState(false);
+  // Plain /form only: null = still checking, true = open, false = closed.
+  const [plainOpen, setPlainOpen] = useState(null);
+
+  useEffect(() => {
+    if (token) return;
+    getPublicFormStatusApi()
+      .then((res) => setPlainOpen(res?.data?.open !== false))
+      // If the status cannot be read, show the form: the server still refuses it when closed.
+      .catch(() => setPlainOpen(true));
+  }, [token]);
 
   const loadLink = useCallback(async () => {
     if (!token) return;
@@ -90,7 +99,8 @@ export default function PublicContactForm() {
 
   const renderBody = () => {
     if (!token) {
-      return PLAIN_FORM_OPEN
+      if (plainOpen === null) return <p className="cityFormLinkNote">Loading...</p>;
+      return plainOpen
         ? <CreateContactModal publicMode onClose={() => {}} />
         : renderNextEventCard();
     }
