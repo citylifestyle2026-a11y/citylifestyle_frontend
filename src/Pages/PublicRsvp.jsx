@@ -4,6 +4,7 @@ import { FaCheckCircle, FaRegCalendarCheck, FaMapMarkerAlt, FaClock } from "reac
 
 import { getPublicRsvpApi, submitPublicRsvpApi } from "../services/publicRsvpService";
 import logo from "../assets/images/parv-logo.png";
+import cityLogo from "../assets/images/logo/city-lifestyle-logo.jpg";
 import "../assets/CSS/PublicRsvp.css";
 
 // Public page opened from the Yes / No buttons of the attendance-reminder
@@ -90,11 +91,30 @@ export default function PublicRsvp() {
   const name = firstNameOf(info?.guestName);
   const event = info?.event;
   const isYes = status === "yes";
+  // Let's Run reminder (Run Report): City Lifestyle branding and its own wording.
+  const isRun = Boolean(event?.teamName);
+  const hasVenue = Boolean(event?.venue || event?.address);
+
+  useEffect(() => {
+    if (!isRun) return undefined;
+    const previousTitle = document.title;
+    document.title = "Attendance Confirmation | Let's Run";
+    return () => {
+      document.title = previousTitle;
+    };
+  }, [isRun]);
 
   return (
     <div className="rsvpPage">
       <div className="rsvpCard">
-        <img className="rsvpCard__logo" src={logo} alt="Parv" />
+        {info && (
+          <img
+            className="rsvpCard__logo"
+            src={isRun ? cityLogo : logo}
+            alt={isRun ? "City Lifestyle" : "Parv"}
+            style={isRun ? { borderRadius: "50%" } : undefined}
+          />
+        )}
 
         {state === "loading" && (
           <div className="rsvpCard__center">
@@ -119,7 +139,27 @@ export default function PublicRsvp() {
               {isYes ? <FaCheckCircle /> : <FaRegCalendarCheck />}
             </div>
 
-            {isYes ? (
+            {isRun ? (
+              isYes ? (
+                <>
+                  <h1 className="rsvpCard__title">You&apos;re confirmed!</h1>
+                  <p className="rsvpCard__text">
+                    Dear {name || "Runner"}, thank you for confirming your attendance. We look
+                    forward to seeing you at <strong>{event.title}</strong> on{" "}
+                    <strong>{event.date}</strong> at <strong>{event.time}</strong>.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h1 className="rsvpCard__title">Thank you for letting us know</h1>
+                  <p className="rsvpCard__text">
+                    Dear {name || "Runner"}, we have noted that you will not be able to attend{" "}
+                    <strong>{event.title}</strong>. We are sorry to miss you and hope to see you
+                    at the next one.
+                  </p>
+                </>
+              )
+            ) : isYes ? (
               <>
                 <h1 className="rsvpCard__title">Your attendance is confirmed</h1>
                 <p className="rsvpCard__text">
@@ -148,13 +188,15 @@ export default function PublicRsvp() {
                 <dt><FaClock /> Time</dt>
                 <dd>{event.time}</dd>
               </div>
-              <div>
-                <dt><FaMapMarkerAlt /> Venue</dt>
-                <dd>
-                  {event.venue}
-                  {event.address ? <span className="rsvpCard__sub">{event.address}</span> : null}
-                </dd>
-              </div>
+              {hasVenue && (
+                <div>
+                  <dt><FaMapMarkerAlt /> Venue</dt>
+                  <dd>
+                    {event.venue}
+                    {event.address ? <span className="rsvpCard__sub">{event.address}</span> : null}
+                  </dd>
+                </div>
+              )}
             </dl>
 
             {isYes && event.mapLink ? (
