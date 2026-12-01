@@ -44,7 +44,7 @@ ROWS_PER_PAGE_OPTIONS.push(ALL_ROWS_OPTION);
 // services/companycategory.service.js). Columns outside this list render
 // a plain, non-interactive header rather than a sort affordance that the
 // API would silently ignore and fall back to `createdAt` for.
-const SORTABLE_COLUMNS = ["name", "createdAt"];
+const SORTABLE_COLUMNS = ["name", "createdAt", "updatedAt"];
 
 export default function CompanyCategory() {
   const dispatch = useDispatch();
@@ -282,6 +282,9 @@ export default function CompanyCategory() {
       }),
       sortableColumn("createdAt", "Created", {
         render: (category) => formatDate(category.createdAt),
+      }),
+      sortableColumn("updatedAt", "Updated", {
+        render: (category) => formatDate(category.updatedAt),
       }),
       {
         key: "action",
