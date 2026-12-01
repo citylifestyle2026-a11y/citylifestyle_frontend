@@ -123,6 +123,14 @@ export default function CreateContactModal({
 
   const [formData, setFormData] = useState(EMPTY_FORM);
 
+  // Public form: the only category is "Gen Z Influencer" (the server sends just
+  // that one), so it is selected automatically and cannot be left empty.
+  useEffect(() => {
+    if (!publicMode || publicCategories.length !== 1) return;
+    if (formData.companyCategory === publicCategories[0]._id) return;
+    setFormData((prev) => ({ ...prev, companyCategory: publicCategories[0]._id }));
+  }, [publicMode, publicCategories, formData.companyCategory]);
+
   // References are edited as a working list plus a separate "next value"
   // input — same separation as searchTerm/search elsewhere in the
   // project, just for a different purpose (staging one value before it's
@@ -459,6 +467,11 @@ export default function CreateContactModal({
 
     if (req && !formData.area.trim()) {
       errors.area = "Area is required.";
+    }
+
+    // Public form: Company Category is compulsory (it is always Gen Z Influencer).
+    if (publicMode && !formData.companyCategory) {
+      errors.companyCategory = "Company Category is required.";
     }
 
     // Email is optional (Contact Book field), checked only when filled.
@@ -918,15 +931,20 @@ export default function CreateContactModal({
 
           <div className="contactFieldGroup contactFieldGroupFull">
             <label className="contactFieldLabel">
-              Company Category
+              Company Category {publicMode && <span className="contactRequired">*</span>}
             </label>
             <select
               className="contactFieldSelect"
               name="companyCategory"
               value={formData.companyCategory}
               onChange={handleChange}
+              required={publicMode}
             >
-              <option value="">No category</option>
+              {publicMode ? (
+                formData.companyCategory ? null : <option value="">Select category</option>
+              ) : (
+                <option value="">No category</option>
+              )}
               {categories.map((category) => (
                 <option key={category._id} value={category._id}>
                   {category.name}

@@ -21,7 +21,7 @@ const parvHero = `${IMG}/parav_image.png`;
 // (locked) and the form closes after the last place is taken.
 // The plain /form (no ?link=...) is closed. Set to true to open it again
 // (also set PUBLIC_FORM_OPEN=true in the backend .env).
-const PLAIN_FORM_OPEN = false;
+const PLAIN_FORM_OPEN = true;
 
 // "Registrations Full" / "Registrations Closed" card.
 const renderClosedCard = (isFull) => (

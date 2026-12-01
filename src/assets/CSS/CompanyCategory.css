@@ -137,11 +137,13 @@
   width: 100%;
   position: relative;
   overflow-x: auto;
-  overflow-y: visible;
+  /* Row Action menus float (position: fixed, see hooks/useFloatingActionMenus.js)
+     while open, so no extra bottom room and no vertical scroll bar is needed. */
+  overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   min-height: fit-content;
   height: auto;
-  padding-bottom: 72px; /* dropdown mate space */
+  padding-bottom: 0;
   box-sizing: border-box;
 }
 
