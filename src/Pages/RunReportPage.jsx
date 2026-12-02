@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import CommonListLayout from "../Components/CommonListLayout";
 import CommonPageHeader from "../Components/CommonPageHeader";
-import CommonSelect from "../Components/CommonSelect";
 import RunReport from "../Components/RunReport";
 import FormSwitch from "../Components/FormSwitch";
 import { getRunEventsApi } from "../services/runRegistrationService";
@@ -11,6 +10,7 @@ import { getRunEventsApi } from "../services/runRegistrationService";
 // or "All runs" together. Opens on the run that is open now.
 // Three views inside: Registered | Scanned | Registered, Not Scanned
 import "../assets/CSS/CompanyCategory.css";
+import "../assets/CSS/RunReportPage.css";
 
 const prettyDate = (value) => {
   const d = new Date(value);
@@ -69,16 +69,24 @@ export default function RunReportPage() {
         titleClassName="companyCategoryPage__pageTitle"
         titleStyle={{ textAlign: "start", display: "block" }}
         actions={
-          <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+          <div className="runReportPage__actions">
             {options.length > 0 && (
-              <CommonSelect
-                className="companyCategoryPage__rowsSelect"
-                value={eventId}
-                onChange={(e) => setEventId(e.target.value)}
-                options={options}
-                placeholder="All runs"
-                placeholderValue=""
-              />
+              <label className="runReportPage__select">
+                <span className="runReportPage__selectLabel">Run</span>
+                <select
+                  className="runReportPage__selectInput"
+                  value={eventId}
+                  onChange={(e) => setEventId(e.target.value)}
+                  aria-label="Select run"
+                >
+                  <option value="">All runs</option>
+                  {options.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
             )}
             {/* Open / Close the public Let's Run form (/lets-run) - no code change needed */}
             <FormSwitch name="letsRun" label="Registration (/lets-run)" />

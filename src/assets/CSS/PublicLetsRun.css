@@ -70,6 +70,44 @@
   letter-spacing: -0.045em;
 }
 
+/* venue under the date / time */
+.letsRun__venue {
+  margin: clamp(12px, 1.4vw, 24px) 0 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(8px, 0.8vw, 14px);
+  max-width: min(92vw, 900px);
+  text-align: left;
+}
+
+.letsRun__venueIcon {
+  flex: 0 0 auto;
+  width: clamp(18px, 1.7vw, 30px);
+  height: clamp(18px, 1.7vw, 30px);
+  margin-top: 0.1em;
+  color: var(--lr-green);
+}
+
+.letsRun__venueText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.letsRun__venueName {
+  font-size: clamp(15px, 1.6vw, 30px);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.letsRun__venueAddress {
+  font-size: clamp(13px, 1.25vw, 24px);
+  font-weight: 400;
+  opacity: 0.85;
+}
+
 /* ---------- card ---------- */
 .letsRun__card {
   position: relative;

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   FaFileDownload,
   FaInfoCircle,
+  FaMapMarkerAlt,
   FaPhoneAlt,
   FaShareAlt,
   FaTicketAlt,
@@ -71,6 +72,10 @@ export default function RunTicket({ invite }) {
     .join(" - ")
     .toUpperCase();
 
+  const venueName = String(event.venueName || "").trim();
+  const venueAddress = String(event.address || "").trim();
+  const hasVenue = Boolean(venueName || venueAddress);
+
   const admit = Math.max(1, Number(invite.numberOfGuests) || 1);
 
   const handleShare = async () => {
@@ -101,6 +106,26 @@ export default function RunTicket({ invite }) {
               {dateText && <span>{dateText}</span>}
               {timeText && <span>{timeText}</span>}
             </p>
+          )}
+
+          {hasVenue && (
+            <div className="runTicket__venue">
+              <FaMapMarkerAlt className="runTicket__venueIcon" aria-hidden="true" />
+              <span className="runTicket__venueText">
+                {venueName && <span className="runTicket__venueName">{venueName}</span>}
+                {venueAddress && <span className="runTicket__venueAddress">{venueAddress}</span>}
+                {event.locationUrl && (
+                  <a
+                    className="runTicket__venueLink"
+                    href={event.locationUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    View on map
+                  </a>
+                )}
+              </span>
+            </div>
           )}
         </section>
 

@@ -114,6 +114,63 @@
   text-transform: uppercase;
 }
 
+/* venue under the date / time (same look as the Let's Run form page) */
+.runTicket__venue {
+  margin: 16px auto 0;
+  padding-top: 16px;
+  border-top: 1px solid #ececec;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  text-align: left;
+}
+
+.runTicket__venueIcon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--rt-green);
+  font-size: 16px;
+}
+
+.runTicket__venueText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.3;
+  min-width: 0;
+}
+
+.runTicket__venueName {
+  color: #111111;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.runTicket__venueAddress {
+  margin-top: 2px;
+  color: #6b6b6b;
+  font-size: 11.5px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.runTicket__venueLink {
+  margin-top: 6px;
+  color: var(--rt-blue);
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.runTicket__venueLink:hover {
+  text-decoration: underline;
+}
+
 /* ---------- bottom part ---------- */
 .runTicket__rows {
   list-style: none;
@@ -340,7 +397,8 @@
   .runTicket__note,
   .runTicket__buttons,
   .runTicket__footer,
-  .runTicket__terms {
+  .runTicket__terms,
+  .runTicket__venueLink {
     display: none;
   }
-}
+} 
