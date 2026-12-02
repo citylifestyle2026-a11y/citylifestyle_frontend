@@ -39,6 +39,14 @@ export const getRunRegistrationsApi = async (params) => {
   return response.data;
 };
 
+// Every Let's Run (event or date) for the Run Report select.
+// -> { success, data: { options: [{ value, title, label?, date, expired }], defaultValue } }
+export const getRunEventsApi = async () => {
+  if (RUN_MOCK) return { success: true, data: { options: [], defaultValue: "" } };
+  const response = await api.get("/run-registrations/events");
+  return response.data;
+};
+
 // -> { success, data: { total, notRegistered, registered, scanned, notScanned,
 //                       distance: { 5: { registered, scanned }, 10: {...} } } }
 export const getRunSummaryApi = async (eventId) => {
