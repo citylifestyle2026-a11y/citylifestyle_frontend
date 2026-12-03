@@ -595,6 +595,7 @@ export default function RunReport({ eventId }) {
           </button>
         </div>
       </div>
+      
       {selectedCount > 0 && (
         <div className="runPage__selectBar">
           <span className="runPage__selectCount">
