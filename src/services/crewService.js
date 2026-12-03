@@ -26,11 +26,11 @@ export const downloadCrewSampleApi = async () => {
   saveBlob(new Blob([response.data], { type: XLSX_MIME }), "crew-import-sample.xlsx");
 };
 
-export const importCrewApi = async (file, { dryRun = false } = {}) => {
+export const importCrewApi = async (file, { dryRun = false, eventId } = {}) => {
   const formData = new FormData();
   formData.append("file", file);
   const response = await api.post("/crew/import", formData, {
-    params: dryRun ? { dryRun: true } : undefined,
+    params: dryRun || eventId ? { ...(dryRun ? { dryRun: true } : {}), ...(eventId ? { eventId } : {}) } : undefined,
     timeout: 180000,
   });
   return response.data;
