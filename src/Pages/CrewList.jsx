@@ -64,6 +64,12 @@ const STATUS_LABELS = { pending: "Pending", approved: "Approved", rejected: "Rej
 // Crew created before approval existed have no approvalStatus -> approved.
 const getApprovalStatus = (member) => member?.approvalStatus || "approved";
 
+// A crew member has one pass. It counts as "sent" only for the event it was
+// sent for, so the list follows the event picked in the header dropdown.
+const passEventOf = (member) => String(member?.passEventId?._id || member?.passEventId || "");
+const isPassForEvent = (member, eventId) =>
+  Boolean(member?.passSentAt) && (!eventId || passEventOf(member) === String(eventId));
+
 export default function CrewList() {
   const [crew, setCrew] = useState([]);
   const [counts, setCounts] = useState({
@@ -462,12 +468,20 @@ export default function CrewList() {
               <span className={`contactPage__statusBadge contactPage__statusBadge--${status}`}>
                 {STATUS_LABELS[status]}
               </span>
-              {m.passSentAt && (
+              {isPassForEvent(m, effectiveEventId) && (
                 <span
                   className="contactPage__passSentTag"
                   title={`Pass sent on ${new Date(m.passSentAt).toLocaleString("en-GB")}`}
                 >
                   <FaWhatsapp /> Pass sent{m.passQuantity > 1 ? ` (${m.passQuantity})` : ""}
+                </span>
+              )}
+              {m.passSentAt && !isPassForEvent(m, effectiveEventId) && (
+                <span
+                  className="contactPage__passOtherTag"
+                  title={`Pass was sent on ${new Date(m.passSentAt).toLocaleString("en-GB")} for a different event`}
+                >
+                  <FaWhatsapp /> Pass of another event
                 </span>
               )}
               {status === "rejected" && m.passCancelledAt && (
@@ -579,7 +593,7 @@ export default function CrewList() {
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [crew, selected, allOnPageSelected, someOnPageSelected, openActionMenuId, handleDelete, handleResend, handleChangeStatus, handleCancelPass]
+    [crew, effectiveEventId, selected, allOnPageSelected, someOnPageSelected, openActionMenuId, handleDelete, handleResend, handleChangeStatus, handleCancelPass]
   );
 
   const categoryOptions = useMemo(

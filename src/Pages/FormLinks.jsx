@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FaSearch, FaPlus, FaChevronDown, FaSort, FaSortUp, FaSortDown, FaTimes, FaUnlock } from "react-icons/fa";
+import { FaSearch, FaPlus, FaChevronDown, FaSort, FaSortUp, FaSortDown, FaTimes, FaUnlock, FaTrash } from "react-icons/fa";
 
 import CommonListLayout from "../Components/CommonListLayout";
 import CommonPageHeader from "../Components/CommonPageHeader";
@@ -69,6 +69,7 @@ export default function FormLinks() {
   const [openActionMenuId, setOpenActionMenuId] = useState(null);
   const [formModal, setFormModal] = useState(null); // { link } -> link null = create
   const [deleteLink, setDeleteLink] = useState(null);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [exportingId, setExportingId] = useState(null);
 
   const refresh = useCallback(() => setRefreshKey((k) => k + 1), []);
@@ -121,6 +122,28 @@ export default function FormLinks() {
       if (failed > 0) showError(`${failed} link${failed === 1 ? "" : "s"} could not be updated.`);
       clearSelection();
       refresh();
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+
+  // Delete every selected link (same delete as the row's Delete action).
+  // People who already filled a link stay in the Guest List.
+  const handleBulkDeleteConfirm = async () => {
+    const targets = selectedList;
+    if (targets.length === 0) return;
+    setBulkBusy(true);
+    try {
+      const results = await Promise.allSettled(targets.map((l) => deleteFormLinkApi(l._id)));
+      const failed = results.filter((r) => r.status === "rejected").length;
+      const done = targets.length - failed;
+      if (done > 0) showSuccess(`${done} form link${done === 1 ? "" : "s"} deleted.`);
+      if (failed > 0) showError(`${failed} form link${failed === 1 ? "" : "s"} could not be deleted.`);
+      setBulkDeleteOpen(false);
+      clearSelection();
+      // Every row of the page may be gone: step back one page if so.
+      if (done >= links.length && currentPage > 1) setCurrentPage((p) => p - 1);
+      else refresh();
     } finally {
       setBulkBusy(false);
     }
@@ -453,6 +476,16 @@ export default function FormLinks() {
             />
           )}
 
+          {bulkDeleteOpen && (
+            <DeleteUserModal
+              userName={`${selectedCount} selected`}
+              entityLabel={selectedCount === 1 ? "form link" : "form links"}
+              note="People who already filled these links stay in the Guest List."
+              onClose={() => !bulkBusy && setBulkDeleteOpen(false)}
+              onDelete={handleBulkDeleteConfirm}
+            />
+          )}
+
           {deleteLink && (
             <DeleteUserModal
               userName={deleteLink.name}
@@ -517,6 +550,14 @@ export default function FormLinks() {
                   <FaUnlock /> Re-open ({reopenableSelected.length})
                 </button>
               )}
+              <button
+                type="button"
+                className="contactPage__bulkBtn contactPage__bulkBtn--delete"
+                disabled={bulkBusy}
+                onClick={() => setBulkDeleteOpen(true)}
+              >
+                <FaTrash /> Delete ({selectedCount})
+              </button>
               <button
                 type="button"
                 className="contactPage__bulkBtn contactPage__bulkBtn--clear"
