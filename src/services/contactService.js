@@ -244,6 +244,49 @@ export const sendContactReminderApi = async (data) => {
   };
 };
 
+// ================= SEND INVITATION CARD (WhatsApp) =================
+// data: { ids: [...] }. The server makes one card per guest (about a second
+// each), so the ids go in small chunks and the results are merged into ONE
+// response, same idea as sendContactReminderApi above.
+const SEND_CARD_CHUNK = 10;
+
+export const sendContactInvitationCardApi = async (data) => {
+  const ids = Array.isArray(data?.ids) ? data.ids : [];
+  const results = [];
+
+  for (let i = 0; i < ids.length; i += SEND_CARD_CHUNK) {
+    const chunk = ids.slice(i, i + SEND_CARD_CHUNK);
+
+    try {
+      const response = await api.post(
+        "/contacts/send-invitation-card",
+        { ...data, ids: chunk },
+        { timeout: 180000 }
+      );
+      results.push(...(response.data?.data?.results || []));
+    } catch (error) {
+      if (error?.response?.status && error.response.status < 500 && i === 0) {
+        if (!error.response.data?.data?.results?.length) throw error;
+        results.push(...error.response.data.data.results);
+        continue;
+      }
+
+      const message =
+        error?.response?.data?.message || "No answer from the server - please try again.";
+      chunk.forEach((id) => results.push({ id, name: "-", status: "failed", message }));
+    }
+  }
+
+  const sent = results.filter((r) => r.status === "sent").length;
+  const failed = results.filter((r) => r.status === "failed").length;
+
+  return {
+    success: true,
+    message: `Invitation card sent to ${sent} guest${sent === 1 ? "" : "s"}${failed ? `, ${failed} failed` : ""}.`,
+    data: { sent, failed, results },
+  };
+};
+
 // ================= IMPORT CONTACTS (CSV) =================
 // file: browser File. options.dryRun = true only checks the file (nothing
 // is saved); options.approvalStatus = "approved" | "pending" for real imports.

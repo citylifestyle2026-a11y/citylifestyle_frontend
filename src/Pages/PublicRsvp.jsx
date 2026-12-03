@@ -5,6 +5,7 @@ import { FaCheckCircle, FaRegCalendarCheck, FaMapMarkerAlt, FaClock } from "reac
 import { getPublicRsvpApi, submitPublicRsvpApi } from "../services/publicRsvpService";
 import logo from "../assets/images/parv-logo.png";
 import cityLogo from "../assets/images/logo/city-lifestyle-logo.jpg";
+import cafeBeatsLogo from "../assets/images/logo/cafe-beats-signature.png";
 import "../assets/CSS/PublicRsvp.css";
 
 // Public page opened from the Yes / No buttons of the attendance-reminder
@@ -94,6 +95,8 @@ export default function PublicRsvp() {
   // Let's Run reminder (Run Report): City Lifestyle branding and its own wording.
   const isRun = Boolean(event?.teamName);
   const hasVenue = Boolean(event?.venue || event?.address);
+  // Guest event pages (not Let's Run) show the Café Beats Signature logo.
+  const isCafeBeats = !isRun;
 
   useEffect(() => {
     if (!isRun) return undefined;
@@ -109,9 +112,9 @@ export default function PublicRsvp() {
       <div className="rsvpCard">
         {info && (
           <img
-            className="rsvpCard__logo"
-            src={isRun ? cityLogo : logo}
-            alt={isRun ? "City Lifestyle" : "Parv"}
+            className={`rsvpCard__logo${isCafeBeats ? " rsvpCard__logo--cafe" : ""}`}
+            src={isRun ? cityLogo : isCafeBeats ? cafeBeatsLogo : logo}
+            alt={isRun ? "City Lifestyle" : isCafeBeats ? "Café Beats Signature" : "Parv"}
             style={isRun ? { borderRadius: "50%" } : undefined}
           />
         )}
@@ -161,20 +164,22 @@ export default function PublicRsvp() {
               )
             ) : isYes ? (
               <>
-                <h1 className="rsvpCard__title">Your attendance is confirmed</h1>
+                <h1 className="rsvpCard__title">Thank you for confirming!</h1>
                 <p className="rsvpCard__text">
-                  Dear {name || "Guest"}, thank you for confirming. We are delighted
-                  that you will be joining us at <strong>{event.title}</strong> and
-                  look forward to welcoming you.
+                  Dear {name || "Guest"}, thank you for confirming your attendance. We
+                  are delighted that you will be joining us at{" "}
+                  <strong>{event.title}</strong> and we look forward to welcoming you.
                 </p>
               </>
             ) : (
               <>
-                <h1 className="rsvpCard__title">Thank you for letting us know</h1>
+                <h1 className="rsvpCard__title">Thank you for your response</h1>
                 <p className="rsvpCard__text">
-                  Dear {name || "Guest"}, we have noted that you will not be able to
-                  attend <strong>{event.title}</strong>. We are sorry to miss you and
-                  hope to welcome you at a future edition.
+                  Dear {name || "Guest"}, thank you for informing us. We have noted
+                  that you will not be able to attend <strong>{event.title}</strong>.
+                  We completely understand, and while we will miss your presence, we
+                  hope to have the pleasure of hosting you at one of our upcoming
+                  events.
                 </p>
               </>
             )}

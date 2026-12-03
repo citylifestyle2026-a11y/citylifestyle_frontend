@@ -685,6 +685,7 @@
 .contactPage__bulkBtn--pending { background: #fff4e5; color: #b36a00; }
 .contactPage__bulkBtn--whatsapp { background: #25d366; color: #ffffff; }
 .contactPage__bulkBtn--reminder { background: #1b2a4e; color: #ffffff; }
+.contactPage__bulkBtn--card { background: #1f9d55; color: #ffffff; }
 .contactPage__bulkBtn--clear { background: #ffffff; color: #4a4d5e; border: 1px solid #dcdde4; }
 
 .contactPage__checkCol {

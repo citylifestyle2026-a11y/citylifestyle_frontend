@@ -53,6 +53,7 @@ import {
   cancelContactPassApi,
   updateContactHamperApi,
   sendContactReminderApi,
+  sendContactInvitationCardApi,
   getAllContactsApi,
 } from "../services/contactService";
 import MergeMemberModal from "../Components/MergeMemberModal";
@@ -239,6 +240,7 @@ export default function ContactList() {
 
   // Attendance reminder (Yes / No WhatsApp message)
   const [reminderBusy, setReminderBusy] = useState(false);
+  const [cardBusy, setCardBusy] = useState(false);
   const [rsvpFilter, setRsvpFilter] = useState("");
 
   // Delete modal state.
@@ -1128,6 +1130,63 @@ export default function ContactList() {
       }
     },
     [reminderBusy]
+  );
+
+  // Sends the invitation card (WhatsApp template "invition_card_template" with
+  // the guest's name on the card) to the selected guest(s).
+  const handleSendInvitationCard = useCallback(
+    async (targets) => {
+      if (!targets.length || cardBusy) return;
+
+      const one = targets.length === 1;
+      const confirmed = await confirmDialog({
+        title: `Send invitation card to ${one ? targets[0].fullName : `${targets.length} guests`}?`,
+        text: "Each guest gets the invitation card with their name on it, on WhatsApp.",
+        confirmText: "Send Card",
+      });
+
+      if (!confirmed) return;
+
+      setCardBusy(true);
+
+      try {
+        const res = await sendContactInvitationCardApi({
+          ids: targets.map((contact) => contact._id),
+        });
+        const data = res?.data || {};
+        const firstFail = (data.results || []).find((r) => r.status === "failed");
+
+        if (data.failed) {
+          await noticeDialog({
+            icon: "warning",
+            title: "Some cards were not sent",
+            text: `${res.message}${firstFail?.message ? ` Reason: ${firstFail.message}` : ""}`,
+          });
+        } else {
+          showSuccess(res.message || "Invitation card sent");
+        }
+
+        setSelected((prev) => {
+          const next = { ...prev };
+          targets.forEach((contact) => delete next[contact._id]);
+          return next;
+        });
+      } catch (err) {
+        const body = err?.response?.data;
+        const failedResults = (body?.data?.results || []).filter((r) => r.status === "failed");
+        const reasons = [...new Set(failedResults.map((r) => r.message).filter(Boolean))];
+        const baseText = body?.message || err?.message || "Failed to send the invitation card.";
+
+        await noticeDialog({
+          icon: "error",
+          title: "Invitation card not sent",
+          text: reasons.length ? `${baseText} Reason: ${reasons.slice(0, 3).join(" | ")}` : baseText,
+        });
+      } finally {
+        setCardBusy(false);
+      }
+    },
+    [cardBusy]
   );
 
   const handleOpenPass = useCallback((targets) => {
@@ -2135,6 +2194,15 @@ const sortedReferenceFilterOptions = useMemo(
                   <FaBell /> {reminderBusy ? "Sending..." : `Send Reminder (${selectedRemindable.length})`}
                 </button>
               )}
+              <button
+                type="button"
+                className="contactPage__bulkBtn contactPage__bulkBtn--card"
+                disabled={statusBusy || reminderBusy || cardBusy}
+                title="Send the invitation card (with the guest's name) on WhatsApp"
+                onClick={() => handleSendInvitationCard(selectedContacts)}
+              >
+                <FaWhatsapp /> {cardBusy ? "Sending..." : `Send Invitation Card (${selectedCount})`}
+              </button>
               <button
                 type="button"
                 className="contactPage__bulkBtn contactPage__bulkBtn--clear"
