@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { FaTimes, FaFileExcel, FaDownload } from "react-icons/fa";
 
 import { importCrewApi, downloadCrewSampleApi } from "../services/crewService";
+import { useGlobalEvent } from "../context/EventContext";
 import { getErrorText } from "../utilits/apiError";
 import { showError, showSuccess } from "../utilits/toast";
 import "../assets/CSS/CreateCrewCategoryModal.css";
@@ -9,6 +10,7 @@ import "../assets/CSS/CreateCrewCategoryModal.css";
 // Step 1: choose a file -> "Check file" (dry run, nothing saved).
 // Step 2: "Import" saves the valid rows. Unknown categories are created.
 export default function ImportCrewModal({ onClose, onSuccess }) {
+  const { effectiveEventId } = useGlobalEvent();
   const inputRef = useRef(null);
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -23,7 +25,7 @@ export default function ImportCrewModal({ onClose, onSuccess }) {
     if (!file || busy) return;
     setBusy(true);
     try {
-      const res = await importCrewApi(file, { dryRun });
+      const res = await importCrewApi(file, { dryRun, eventId: effectiveEventId || undefined });
       if (dryRun) {
         setPreview(res.data);
       } else {

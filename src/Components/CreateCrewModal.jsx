@@ -3,6 +3,7 @@ import { FaTimes } from "react-icons/fa";
 
 import { createCrewApi, updateCrewApi } from "../services/crewService";
 import { getAllCrewCategoriesApi, createCrewCategoryApi } from "../services/crewCategoryService";
+import { useGlobalEvent } from "../context/EventContext";
 import { getErrorText } from "../utilits/apiError";
 import { showError, showSuccess } from "../utilits/toast";
 import "../assets/CSS/CreateCrewCategoryModal.css";
@@ -20,6 +21,7 @@ const EMPTY_FORM = {
 
 // Add a crew member (crew = null) or edit one.
 export default function CreateCrewModal({ crew = null, onClose, onSaved }) {
+  const { effectiveEventId } = useGlobalEvent();
   const isEditMode = Boolean(crew);
 
   const [form, setForm] = useState(EMPTY_FORM);
@@ -132,7 +134,7 @@ export default function CreateCrewModal({ crew = null, onClose, onSaved }) {
         await updateCrewApi(crew._id, payload);
         showSuccess("Crew member updated successfully");
       } else {
-        await createCrewApi(payload);
+        await createCrewApi({ ...payload, eventId: effectiveEventId || undefined });
         showSuccess("Crew member added successfully");
       }
       onSaved?.();
