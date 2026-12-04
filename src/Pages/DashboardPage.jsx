@@ -195,7 +195,7 @@ export default function DashboardPage() {
         key: "crewTotal",
         title: "Total Crew",
         amountValue: String(dashboardData?.crew?.total ?? 0),
-        infoText: "All crew members in the Crew list (any status). Deleted crew are not counted.",
+        infoText: "All crew members of this event in the Crew list (any status). Deleted crew are not counted.",
       },
       {
         key: "crewCheckedIn",
