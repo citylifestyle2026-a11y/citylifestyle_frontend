@@ -135,7 +135,6 @@ export const sendContactPassApi = async (data) => {
       chunk.forEach((id) => results.push({ id, name: "-", status: "failed", message }));
     }
   }
-
   const sent = results.filter((r) => r.status === "sent").length;
   const failed = results.length - sent;
 
