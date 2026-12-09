@@ -6,6 +6,7 @@ import { getPublicRsvpApi, submitPublicRsvpApi } from "../services/publicRsvpSer
 import logo from "../assets/images/parv-logo.png";
 import cityLogo from "../assets/images/logo/city-lifestyle-logo.jpg";
 import cafeBeatsLogo from "../assets/images/logo/cafe-beats-signature.png";
+import caratlaneBanner from "../assets/images/logo/caratlane-ratnam-banner.png";
 import "../assets/CSS/PublicRsvp.css";
 
 // Public page opened from the Yes / No buttons of the attendance-reminder
@@ -17,6 +18,18 @@ import "../assets/CSS/PublicRsvp.css";
 // the guest's own private token. Opening the page saves the answer straight
 // away (one tap = done); the guest can switch the answer on the same page,
 // and a guest who taps the other button later simply updates their answer.
+// Logo / names per brand. The backend sends event.brand (env RSVP_BRAND).
+// To add another brand later: import its image above and add one entry here.
+const BRANDS = {
+  caratlane: {
+    logo: caratlaneBanner,
+    alt: "CaratLane - Ratnam Enterprise",
+    team: "Ratnam Enterprise",
+    title: "Attendance Confirmation | CaratLane Grand Reopening",
+    banner: true,
+  },
+};
+
 const firstNameOf = (name) => String(name || "").trim().split(/\s+/)[0] || "";
 
 export default function PublicRsvp() {
@@ -96,7 +109,8 @@ export default function PublicRsvp() {
   const isRun = Boolean(event?.teamName);
   const hasVenue = Boolean(event?.venue || event?.address);
   // Guest event pages (not Let's Run) show the Café Beats Signature logo.
-  const isCafeBeats = !isRun;
+  const brand = !isRun ? BRANDS[event?.brand] : undefined;
+  const isCafeBeats = !isRun && !brand;
 
   useEffect(() => {
     if (!isRun) return undefined;
@@ -107,14 +121,25 @@ export default function PublicRsvp() {
     };
   }, [isRun]);
 
+  useEffect(() => {
+    if (!brand?.title) return undefined;
+    const previousTitle = document.title;
+    document.title = brand.title;
+    return () => {
+      document.title = previousTitle;
+    };
+  }, [brand]);
+
   return (
     <div className="rsvpPage">
       <div className="rsvpCard">
         {info && (
           <img
-            className={`rsvpCard__logo${isCafeBeats ? " rsvpCard__logo--cafe" : ""}`}
-            src={isRun ? cityLogo : isCafeBeats ? cafeBeatsLogo : logo}
-            alt={isRun ? "City Lifestyle" : isCafeBeats ? "Café Beats Signature" : "Parv"}
+            className={`rsvpCard__logo${
+              brand?.banner ? " rsvpCard__logo--banner" : isCafeBeats ? " rsvpCard__logo--cafe" : ""
+            }`}
+            src={brand ? brand.logo : isRun ? cityLogo : isCafeBeats ? cafeBeatsLogo : logo}
+            alt={brand ? brand.alt : isRun ? "City Lifestyle" : isCafeBeats ? "Café Beats Signature" : "Parv"}
             style={isRun ? { borderRadius: "50%" } : undefined}
           />
         )}
@@ -224,7 +249,7 @@ export default function PublicRsvp() {
             <p className="rsvpCard__footer">
               Warm regards,
               <br />
-              Team {event.teamName || "Parv"}
+              Team {event.teamName || brand?.team || "Parv"}
             </p>
           </>
         )}
