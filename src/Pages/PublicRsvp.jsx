@@ -109,7 +109,11 @@ export default function PublicRsvp() {
   const isRun = Boolean(event?.teamName);
   const hasVenue = Boolean(event?.venue || event?.address);
   // Guest event pages (not Let's Run) show the Café Beats Signature logo.
-  const brand = !isRun ? BRANDS[event?.brand] : undefined;
+  // Falls back to the event title when the backend does not send event.brand
+  // (e.g. RSVP_BRAND env is not set), so CaratLane events never show Café Beats.
+  const brandKey =
+    event?.brand || (/caratlane/i.test(String(event?.title || "")) ? "caratlane" : "");
+  const brand = !isRun ? BRANDS[brandKey] : undefined;
   const isCafeBeats = !isRun && !brand;
 
   useEffect(() => {
