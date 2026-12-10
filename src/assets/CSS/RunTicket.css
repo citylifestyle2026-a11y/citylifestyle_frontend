@@ -1,8 +1,8 @@
 /* Let's Run entry pass (/ticket?qr=...): white pass with notched corners on a
    dark photo background. */
 .runTicket {
-  --rt-green: #1fe03c;
-  --rt-blue: #2f6db5;
+  --rt-green: #d00612;
+  --rt-blue: #d00612;
   --rt-notch: 26px;
 
   min-height: 100vh;
@@ -11,7 +11,7 @@
   flex-direction: column;
   align-items: center;
   padding: 22px 20px 40px;
-  background: #050505 url("../images/run/bg-mobile.jpg") center top / cover no-repeat;
+  background: #d00612 url("../images/run/bg-mobile.jpg") center top / cover no-repeat;
   font-family: "Montserrat", "Poppins", sans-serif;
   color: #111111;
 }
@@ -107,7 +107,7 @@
   margin: 18px 0 0;
   display: flex;
   flex-direction: column;
-  color: #1fd13a;
+  color: #d00612;
   font-size: 15px;
   font-weight: 500;
   line-height: 1.25;
@@ -246,7 +246,7 @@
   padding: 6px 28px;
   border: 1.5px dashed var(--rt-green);
   border-radius: 14px;
-  color: #1fd13a;
+  color: #d00612;
   font-size: 25px;
   font-weight: 500;
   letter-spacing: 1.5px;
@@ -258,18 +258,18 @@
   align-items: center;
   gap: 8px;
   padding: 10px 18px;
-  border: 1px solid #2a6b5f;
+  border: 1px solid #f3b9bd;
   border-radius: 12px;
-  background: #173733;
+  background: #fdeced;
   color: var(--rt-green);
   font-size: 13px;
   font-weight: 500;
 }
 
 .runTicket__status--used {
-  border-color: #8a3b3b;
-  background: #3a1b1b;
-  color: #ff8a8a;
+  border-color: #bdbdbd;
+  background: #efefef;
+  color: #555555;
 }
 
 /* ---------- under the pass ---------- */
@@ -315,13 +315,13 @@
 }
 
 .runTicket__btn--dark {
-  background: #2b3240;
+  background: #1a0003;
   color: #ffffff;
 }
 
 .runTicket__btn--green {
-  background: var(--rt-green);
-  color: #04210a;
+  background: #ffffff;
+  color: #d00612;
 }
 
 .runTicket__btn:hover {
@@ -336,7 +336,7 @@
   margin-top: 22px;
   padding: 18px 20px;
   border-radius: 16px;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(26, 0, 3, 0.7);
   color: #ffffff;
 }
 
@@ -364,7 +364,7 @@
 }
 
 .runTicket__termsBody a {
-  color: var(--rt-green);
+  color: #ffd1d4;
 }
 
 .runTicket__footer {

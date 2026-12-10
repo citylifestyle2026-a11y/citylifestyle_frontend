@@ -1,12 +1,12 @@
 /* Public "Let's Run" form (/lets-run): dark photo background, centred logo +
-   date, dark card with green accents. */
+   date, dark-red card with red/white accents. */
 .letsRun {
-  --lr-green: #1fe03c;
-  --lr-green-line: #1c7a2f;
-  --lr-card: #0e0e0e;
-  --lr-field: #1b1b1b;
-  --lr-field-line: #343434;
-  --lr-red: #ff6b6b;
+  --lr-green: #ff4d57;
+  --lr-green-line: #8f0f1a;
+  --lr-card: #170205;
+  --lr-field: #260a0e;
+  --lr-field-line: #5a1a21;
+  --lr-red: #ffb3b8;
 
   min-height: 100vh;
   box-sizing: border-box;
@@ -14,7 +14,7 @@
   flex-direction: column;
   align-items: center;
   padding: 18px 16px 48px;
-  background: #050505 url("../images/run/bg-mobile.jpg") center top / cover no-repeat;
+  background: #d00612 url("../images/run/bg-mobile.jpg") center top / cover no-repeat;
   font-family: "Montserrat", "Poppins", sans-serif;
   color: #ffffff;
 }
@@ -131,14 +131,14 @@
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: #292929;
+  background: #3a0d13;
   color: var(--lr-green);
   font-size: clamp(14px, 1.2vw, 18px);
   cursor: pointer;
 }
 
 .letsRun__close:hover {
-  background: #343434;
+  background: #4a1219;
 }
 
 .letsRun__star {
@@ -147,7 +147,7 @@
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background: #292929;
+  background: #3a0d13;
   color: var(--lr-green);
   font-size: 22px;
 }
@@ -260,8 +260,8 @@
   padding: 0 32px;
   border: 0;
   border-radius: 12px;
-  background: var(--lr-green);
-  color: #04210a;
+  background: #ffffff;
+  color: #d00612;
   font-family: inherit;
   font-size: 16px;
   font-weight: 500;
