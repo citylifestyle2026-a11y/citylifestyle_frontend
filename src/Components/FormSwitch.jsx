@@ -6,7 +6,7 @@ import { showError, showSuccess } from "../utilits/toast";
 import { getErrorText } from "../utilits/apiError";
 
 // Open / Close switch of a public form, for the admin panel.
-//   name  "contact" (/form)  |  "letsRun" (/lets-run)
+//   name  "contact" (/form)
 //   label text shown before the switch, e.g. "Public form (/form)"
 // Closing / opening takes effect straight away on the public page (no code change).
 export default function FormSwitch({ name, label }) {

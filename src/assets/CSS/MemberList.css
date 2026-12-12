@@ -97,3 +97,28 @@
   color: #d63a3a;
   vertical-align: middle;
 }
+/* Source tags (City Lifestyle / Let's Run) */
+.memberPage__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.memberPage__tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.memberPage__tag--cl {
+  background: #fde8f4;
+  color: #b0307d;
+}
+
+.memberPage__tag--lr {
+  background: #fff0e0;
+  color: #b3580a;
+}

@@ -8,7 +8,7 @@ import {
   MdKeyboardArrowDown,
 } from 'react-icons/md';
 
-import { FaUsers, FaIdBadge, FaAddressBook, FaUserFriends, FaEnvelopeOpenText, FaLink, FaBan, FaRunning } from 'react-icons/fa';
+import { FaUsers, FaIdBadge, FaAddressBook, FaUserFriends, FaEnvelopeOpenText, FaLink, FaBan } from 'react-icons/fa';
 
 import {
   BsCalendarEventFill,
@@ -103,12 +103,6 @@ const menuItems = [
       { label: 'Crew Category', path: '/crew-categories' },
     ],
   },
-  {
-    // Let's Run report: Registered / Registered, Not Scanned / Scanned.
-    label: 'Run Report',
-    icon: <FaRunning />,
-    path: '/run-report',
-  },
 ];
 
 export default function Sidebar() {
@@ -157,11 +151,6 @@ export default function Sidebar() {
     // The Block List page (shown as "Ghost List" in the menu) is for Admin accounts only.
     // Matched by path, not by label.
     if (item.path === '/ghost-list') {
-      return role === 'admin';
-    }
-
-    // Run Report: admin accounts only.
-    if (item.path === '/run-report') {
       return role === 'admin';
     }
 

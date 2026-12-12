@@ -145,9 +145,13 @@
   padding: 0;
   max-height: 260px;
   overflow-y: auto;
+  overflow-x: hidden; /* long names wrap - no sideways scrollbar */
 }
 
 .multiSelect__option {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -166,6 +170,11 @@
   background: #eef3ff;
   color: #1b2a4e;
   font-weight: 600;
+}
+
+.multiSelect__option span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .multiSelect__option input {

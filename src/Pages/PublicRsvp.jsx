@@ -4,7 +4,6 @@ import { FaCheckCircle, FaRegCalendarCheck, FaMapMarkerAlt, FaClock } from "reac
 
 import { getPublicRsvpApi, submitPublicRsvpApi } from "../services/publicRsvpService";
 import logo from "../assets/images/parv-logo.png";
-import cityLogo from "../assets/images/logo/city-lifestyle-logo.jpg";
 import cafeBeatsLogo from "../assets/images/logo/cafe-beats-signature.png";
 import caratlaneBanner from "../assets/images/logo/caratlane-ratnam-banner.png";
 import "../assets/CSS/PublicRsvp.css";
@@ -105,25 +104,16 @@ export default function PublicRsvp() {
   const name = firstNameOf(info?.guestName);
   const event = info?.event;
   const isYes = status === "yes";
-  // Let's Run reminder (Run Report): City Lifestyle branding and its own wording.
-  const isRun = Boolean(event?.teamName);
   const hasVenue = Boolean(event?.venue || event?.address);
-  // Guest event pages (not Let's Run) show the Café Beats Signature logo.
+  // Guest event pages show the Café Beats Signature logo.
   // Falls back to the event title when the backend does not send event.brand
   // (e.g. RSVP_BRAND env is not set), so CaratLane events never show Café Beats.
   const brandKey =
     event?.brand || (/caratlane/i.test(String(event?.title || "")) ? "caratlane" : "");
-  const brand = !isRun ? BRANDS[brandKey] : undefined;
-  const isCafeBeats = !isRun && !brand;
-
-  useEffect(() => {
-    if (!isRun) return undefined;
-    const previousTitle = document.title;
-    document.title = "Attendance Confirmation | Let's Run";
-    return () => {
-      document.title = previousTitle;
-    };
-  }, [isRun]);
+  const brand = BRANDS[brandKey];
+  const isCafeBeats = !brand;
+  // Logo uploaded for THIS event (Create / Edit Event -> tab 2) wins over every default.
+  const eventLogo = event?.logo || "";
 
   useEffect(() => {
     if (!brand?.title) return undefined;
@@ -140,11 +130,10 @@ export default function PublicRsvp() {
         {info && (
           <img
             className={`rsvpCard__logo${
-              brand?.banner ? " rsvpCard__logo--banner" : isCafeBeats ? " rsvpCard__logo--cafe" : ""
+              eventLogo ? "" : brand?.banner ? " rsvpCard__logo--banner" : isCafeBeats ? " rsvpCard__logo--cafe" : ""
             }`}
-            src={brand ? brand.logo : isRun ? cityLogo : isCafeBeats ? cafeBeatsLogo : logo}
-            alt={brand ? brand.alt : isRun ? "City Lifestyle" : isCafeBeats ? "Café Beats Signature" : "Parv"}
-            style={isRun ? { borderRadius: "50%" } : undefined}
+            src={eventLogo || (brand ? brand.logo : isCafeBeats ? cafeBeatsLogo : logo)}
+            alt={eventLogo ? event.title : brand ? brand.alt : isCafeBeats ? "Café Beats Signature" : "Parv"}
           />
         )}
 
@@ -171,27 +160,7 @@ export default function PublicRsvp() {
               {isYes ? <FaCheckCircle /> : <FaRegCalendarCheck />}
             </div>
 
-            {isRun ? (
-              isYes ? (
-                <>
-                  <h1 className="rsvpCard__title">You&apos;re confirmed!</h1>
-                  <p className="rsvpCard__text">
-                    Dear {name || "Runner"}, thank you for confirming your attendance. We look
-                    forward to seeing you at <strong>{event.title}</strong> on{" "}
-                    <strong>{event.date}</strong> at <strong>{event.time}</strong>.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <h1 className="rsvpCard__title">Thank you for letting us know</h1>
-                  <p className="rsvpCard__text">
-                    Dear {name || "Runner"}, we have noted that you will not be able to attend{" "}
-                    <strong>{event.title}</strong>. We are sorry to miss you and hope to see you
-                    at the next one.
-                  </p>
-                </>
-              )
-            ) : isYes ? (
+            {isYes ? (
               <>
                 <h1 className="rsvpCard__title">Thank you for confirming!</h1>
                 <p className="rsvpCard__text">
@@ -253,7 +222,7 @@ export default function PublicRsvp() {
             <p className="rsvpCard__footer">
               Warm regards,
               <br />
-              Team {event.teamName || brand?.team || "Parv"}
+              Team {brand?.team || "Parv"}
             </p>
           </>
         )}

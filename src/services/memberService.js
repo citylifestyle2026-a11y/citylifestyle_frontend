@@ -22,6 +22,12 @@ export const getMemberReferencesApi = async () => {
   return response.data;
 };
 
+// Copy the Let's Run Contact Book in now (this also happens automatically).
+export const syncLetsRunMembersApi = async () => {
+  const response = await api.post("/members/sync-lets-run");
+  return response.data;
+};
+
 // ================= IMPORT (.xlsx / .csv) =================
 // dryRun = true only checks the file (nothing is saved).
 // mode "all" also saves duplicate / invalid rows (flagged "Needs Fix").

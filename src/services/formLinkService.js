@@ -42,14 +42,14 @@ export const exportFormLinkApi = async (id) => {
   }
 };
 
-// Open / Close switches of the public forms: { contact: { open }, letsRun: { open } }
-// contact = /form, letsRun = /lets-run
+// Open / Close switches of the public forms: { contact: { open } }
+// contact = /form
 export const getFormSwitchesApi = async () => {
   const response = await api.get("/form-links/switches");
   return response.data;
 };
 
-// name: "contact" | "letsRun", open: true | false (admin only)
+// name: "contact", open: true | false (admin only)
 export const setFormSwitchApi = async (name, open) => {
   const response = await api.put(`/form-links/switches/${name}`, { open });
   return response.data;

@@ -26,6 +26,22 @@ import associationLogos from "../assets/images/pass/association-logos.png";
 import supporterLogos from "../assets/images/pass/supporter-logos.png";
 import "../assets/CSS/Ticket.css";
 
+// true on phones. Used to pick the mobile pass background of the event.
+const useIsMobile = () => {
+  const query = "(max-width: 767px)";
+  const [mobile, setMobile] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(query).matches
+  );
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const onChange = (e) => setMobile(e.matches);
+    setMobile(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return mobile;
+};
+
 // The guest pass. Used in two places:
 //  - public page  /ticket?qr=<8-digit invitationId>   (opened from WhatsApp)
 //  - admin "View Booking" page (embedded) for single-QR bookings
@@ -36,6 +52,7 @@ import "../assets/CSS/Ticket.css";
 // "Booking / Verification Code"), so it is a small, easy-to-scan code.
 export default function GuestPass({ invitationId: rawInvitationId, embedded = false }) {
   const invitationId = String(rawInvitationId || "").trim();
+  const isMobile = useIsMobile();
 
   const [invite, setInvite] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -126,8 +143,18 @@ export default function GuestPass({ invitationId: rawInvitationId, embedded = fa
         ? `${invite.enteredGuests} Entered - ${invite.remainingGuests} Remaining`
         : "Valid Entry Pass";
 
+  // Pass look of THIS event (Create / Edit Event -> tab 2). Empty = the default design.
+  // Mobile empty -> the desktop picture is used on phones too.
+  const bg = event.passBackground || {};
+  const bgUrl = (isMobile ? bg.mobile || bg.desktop : bg.desktop || bg.mobile) || "";
+  const passStyle =
+    !embedded && bgUrl
+      ? { backgroundImage: `url("${bgUrl}")`, backgroundSize: "cover", backgroundPosition: "center top" }
+      : undefined;
+  const logoSrc = event.passLogo || parvLogo;
+
   return (
-    <div className={`pass${embedded ? " pass--embedded" : ""}`}>
+    <div className={`pass${embedded ? " pass--embedded" : ""}`} style={passStyle}>
       <div className="pass__ticket">
         {/* ---------- top half: branding ---------- */}
         <div className="pass__top">
@@ -135,7 +162,7 @@ export default function GuestPass({ invitationId: rawInvitationId, embedded = fa
             <FaAward className="pass__chipIcon" />
             OFFICIAL GUEST PASS
           </span>
-          <img className="pass__logo" src={parvLogo} alt="Parv" />
+          <img className="pass__logo" src={logoSrc} alt={event.title || "Event"} />
           {/* The Parv logo already spells the event name, so the title is only
               kept for screen readers / SEO. */}
           <h1 className="pass__title pass__srOnly">{event.title}</h1>
